@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LONLI Community Directory</title>
+<link rel="icon" href="logo.jpg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--red:#e0182d;--bg:#000;--card:#111;--line:#2a2a2a;--muted:#a8a8a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+header{text-align:center;padding:10px 16px 0}
+header img{width:min(260px,70vw);display:block;margin:0 auto}
+header p{margin:0 0 14px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-size:.8rem}
+nav{display:flex;justify-content:safe center;overflow-x:auto;gap:4px;border-top:1px solid var(--line);border-bottom:3px solid var(--red);padding:10px;position:sticky;top:0;background:#000;z-index:5}
+nav button{background:none;border:1px solid transparent;color:#fff;font:inherit;font-size:.9rem;padding:7px 11px;white-space:nowrap;border-radius:999px;cursor:pointer;font-weight:600}
+nav button.on{background:var(--red)}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 50px}
+input,textarea{width:100%;font:inherit;color:#fff;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+input:focus,textarea:focus{outline:2px solid var(--red);border-color:transparent}
+label{display:block;margin:14px 0 4px;font-weight:600;font-size:.9rem}
+label small{color:var(--muted);font-weight:400}
+.btn{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--red);padding:11px 18px;background:var(--red);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:#fff}
+.btn.sm{padding:6px 10px;font-size:.8rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:14px;padding:16px;text-align:center;cursor:pointer;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--red)}
+.av{width:96px;height:96px;border-radius:50%;object-fit:cover;background:#000;border:3px solid var(--red);display:inline-flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:#fff}
+.card h3{margin:10px 0 0;font-size:1.05rem}
+.nick{color:var(--red);font-weight:600;font-size:.9rem}
+.sub{color:var(--muted);font-size:.88rem;margin-top:3px}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 12px;z-index:20}
+.modal.open{display:flex}
+.sheet{background:#111;border:1px solid var(--line);border-top:5px solid var(--red);border-radius:16px;max-width:500px;width:100%;padding:22px}
+.sec{margin-top:14px}
+.sec b{display:block;color:var(--red);font-size:.75rem;text-transform:uppercase;letter-spacing:.1em}
+.sec div{white-space:pre-wrap;overflow-wrap:anywhere}
+.msg{padding:12px;border-radius:10px;margin:12px 0;border:1px solid var(--line);background:var(--card)}
+.msg.err{border-color:var(--red)}
+.form{max-width:560px;margin:0 auto}
+.hp{position:absolute;left:-9999px}
+.stats{display:flex;gap:10px;margin:10px 0 16px;flex-wrap:wrap}
+.stat{flex:1 1 120px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.6rem}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.9rem}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--red);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em}
+td img,td .av{width:36px;height:36px;font-size:.9rem;border-width:2px}
+.tag{font-size:.7rem;border:1px solid var(--red);color:var(--red);border-radius:999px;padding:1px 8px}
+.hero{text-align:center;padding:18px 6px 6px}
+.hero h2{font-size:1.6rem;margin:0 0 6px}
+.hero p{color:var(--muted);max-width:620px;margin:0 auto}
+.panel{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:14px;padding:18px;margin-top:14px}
+.panel h3{margin:0 0 6px;color:var(--red);text-transform:uppercase;letter-spacing:.1em;font-size:.85rem}
+.panel p{margin:0;white-space:pre-wrap}
+.panel ul{margin:8px 0 0;padding-left:20px}
+.panel li{margin:3px 0}
+.panel.g{border-left-color:#fff}
+.sech{color:var(--red);text-transform:uppercase;letter-spacing:.1em;font-size:.85rem;margin:22px 0 0}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.val{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:12px;padding:12px}
+.val b{display:block;color:var(--red);text-transform:uppercase;letter-spacing:.08em;font-size:.8rem}
+.val span{font-size:.88rem;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.soc{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.soc a{border:1px solid var(--red);color:#fff;text-decoration:none;border-radius:999px;padding:7px 14px;font-size:.88rem;font-weight:600}
+.soc a:hover{background:var(--red)}
+.ev{display:flex;gap:14px;align-items:flex-start}
+.ev .d{min-width:74px;text-align:center;background:var(--red);border-radius:10px;padding:8px 6px;font-weight:700;font-size:.85rem}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:10px}
+.kv b{color:var(--muted);font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.jpg" alt="LONLI Community — Loved · Light">
+</header>
+<nav>
+  <button data-v="about" class="on">About</button>
+  <button data-v="dir">Directory</button>
+  <button data-v="join">Join</button>
+  <button data-v="events">Events</button>
+  <button data-v="culture">Culture</button>
+  <button data-v="purse">Purse</button>
+</nav>
+<main>
+  <div id="cfg" class="msg err" style="display:none">The database isn’t connected yet. Open <b>index.html</b> and paste your Supabase URL and key at the top of the script (see the setup steps).</div>
+
+  <section id="v-about"></section>
+  <section id="v-events" style="display:none"></section>
+  <section id="v-culture" style="display:none"></section>
+  <section id="v-purse" style="display:none"></section>
+
+  <section id="v-dir" style="display:none">
+    <div class="msg" id="mybar" style="display:none;justify-content:space-between;align-items:center;gap:10px"><span>You’ve joined on this device.</span><button class="btn sm" id="myedit">Edit my profile</button></div>
+    <input id="q" type="search" placeholder="Search by name, nickname, work, interests, Bible passage…">
+    <div class="muted" id="count" style="margin-top:10px"></div>
+    <div class="grid" id="grid"></div>
+    <p class="center muted" id="empty" style="display:none;padding:30px">No members yet. Be the first to join!</p>
+  </section>
+
+  <section id="v-join" style="display:none">
+    <form class="form" id="jf" onsubmit="return false">
+      <h2 class="center" id="jh">Join the LONLI family</h2>
+      <div class="center"><div class="av" id="prev">+</div><br>
+        <label for="photo" style="display:inline-block;color:var(--red);cursor:pointer">Add profile picture</label>
+        <input id="photo" type="file" accept="image/*" style="display:none"></div>
+      <label>Full name *</label><input id="f_name" maxlength="80">
+      <label>Preferred name / nickname</label><input id="f_nick" maxlength="40">
+      <label>What I do</label><input id="f_occ" maxlength="120">
+      <label>My interests</label><textarea id="f_int" rows="2" maxlength="300"></textarea>
+      <label>What I expect from the LONLI family</label><textarea id="f_exp" rows="3" maxlength="500"></textarea>
+      <label>Favorite Bible passage(s)</label><textarea id="f_bib" rows="2" maxlength="300" placeholder="e.g. John 3:16, Psalm 23"></textarea>
+      <label>One special thing about me</label><textarea id="f_spec" rows="2" maxlength="300"></textarea>
+      <label>Email or WhatsApp <small>(private, only the admin sees this)</small></label><input id="f_con" maxlength="120">
+      <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" id="f_agree" style="width:auto;margin-top:4px"><span>I’ve read the <a href="#culture" style="color:var(--red)" onclick="show('culture');return false">Culture & Guidelines</a> and agree to uphold them.</span></label>
+      <input class="hp" id="f_hp" tabindex="-1" autocomplete="off">
+      <div id="jmsg"></div>
+      <p><button class="btn" id="jsave" style="width:100%">Add me to the directory</button></p>
+      <p id="jdelp" style="display:none"><button class="btn ghost" type="button" id="jdel" style="width:100%">Delete my profile</button></p>
+    </form>
+  </section>
+
+  <section id="v-admin" style="display:none">
+    <form class="form" id="login" onsubmit="return false">
+      <h2 class="center">Admin sign in</h2>
+      <label>Email</label><input id="a_em" type="email" autocomplete="username">
+      <label>Password</label><input id="a_pw" type="password" autocomplete="current-password">
+      <div id="lmsg"></div>
+      <p><button class="btn" id="lgo" style="width:100%">Sign in</button></p>
+    </form>
+    <div id="dash" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h2 style="margin:0">Member dashboard</h2>
+        <span><button class="btn ghost sm" id="csv">Export CSV</button> <button class="btn ghost sm" id="out">Sign out</button></span>
+      </div>
+      <div class="stats" id="stats"></div>
+      <input id="aq" type="search" placeholder="Search members…">
+      <div class="tw" style="margin-top:12px"><table><thead><tr><th></th><th>Name</th><th>Does</th><th>Contact</th><th>Joined</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<footer><div class="soc" id="soc"></div><p>LONLI Community · Loved · Light · <a href="#admin" id="adm" style="color:inherit">Admin</a></p></footer>
+
+<div class="modal" id="view"><div class="sheet" id="vb"></div></div>
+
+<script>
+/* ====== PASTE YOUR SUPABASE DETAILS HERE ====== */
+const SUPABASE_URL = "https://qivachbolqwnjsuapfoc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_la4vWeQtuTJgT0j9xEzNKg_YcODbwfw";
+/* =============================================== */
+
+/* ====== EDIT YOUR COMMUNITY INFO HERE ====== */
+const COMMUNITY = {
+  verse: "“You are the light of the world. A city set on a hill cannot be hidden.” — Matthew 5:14",
+  about: "LONLI Community is a Christ-centred community of young adults committed to faith, meaningful relationships, personal development and positive impact.\n\nWe are a space where people connect, explore their faith, exchange ideas, express their creativity, develop their abilities and engage with life’s questions from a Christian perspective.\n\nWe welcome Christians and individuals exploring Christianity. You do not have to have everything figured out to belong here; what matters is a willingness to learn, grow, contribute and respect the foundation upon which the community is built.\n\nWe are a community of people who are Loved by God and called to be Light in the world.",
+  vision: "To cultivate a generation of young adults who are spiritually grounded, intellectually sound, purpose-driven and intentional about expressing the love and light of Christ in their everyday lives.",
+  missionIntro: "To build an engaging and expressive community where young adults can:",
+  mission: [
+    "Grow spiritually through Scripture, prayer, worship and fellowship.",
+    "Develop a Christ-centred perspective on life and contemporary issues.",
+    "Build meaningful relationships and genuine connections.",
+    "Discover, develop and express their gifts, talents and abilities.",
+    "Exchange ideas, challenge perspectives and learn from one another.",
+    "Translate their faith into practical expressions of love, service and positive impact."
+  ],
+  values: [
+    ["Faith", "Growing in our relationship with God and understanding of His Word."],
+    ["Perspective", "Thinking critically, asking questions and approaching life through a biblical worldview."],
+    ["Connection", "Building genuine relationships, friendships and a sense of belonging."],
+    ["Development", "Encouraging intellectual, spiritual, creative, emotional and personal growth."],
+    ["Impact", "Using our knowledge, abilities and resources to make meaningful contributions to society."]
+  ],
+  membership: {
+    intro: "LONLI Community welcomes young adults who identify as Christians or are interested in exploring Christianity. Every member is encouraged to:",
+    items: [
+      "Introduce themselves and connect with others.",
+      "Participate in discussions and activities.",
+      "Share ideas, knowledge, experiences and creative work.",
+      "Support fellow members and celebrate their progress.",
+      "Respect the community’s values and guidelines.",
+      "Identify opportunities to serve and contribute."
+    ],
+    close: "Everyone has a voice. Everyone has something to contribute. Everyone can help build the family."
+  },
+  commitment: "We are committed to building a community where faith is strengthened, ideas are welcomed, creativity is encouraged, relationships are genuine and people are empowered to make a difference.\n\nWe want to build more than a group. We want to build people who understand that they are loved and recognise their responsibility to be light wherever they find themselves.",
+
+  cultureIntro: "Our culture is shaped by the fruit of the Spirit in Galatians 5:22–23, alongside the everyday values and standards that make a healthy, productive and welcoming community.",
+  green: [
+    ["Character & relationships", ["Love, kindness, compassion and empathy.", "Patience, gentleness, humility and respect.", "Honesty, integrity, faithfulness and accountability.", "Emotional maturity, self-control and peaceful conflict resolution.", "Encouragement, generosity and willingness to help others."]],
+    ["Faith & personal growth", ["Spiritual discipline, prayer and engagement with Scripture.", "Curiosity, open-mindedness and willingness to learn.", "Discipline, consistency and personal responsibility.", "Intellectual development, critical thinking and sound judgement.", "Purpose, ambition and a willingness to improve."]],
+    ["Creativity & contribution", ["Creativity, innovation and originality.", "Discovering, developing and showcasing talents.", "Sharing ideas, knowledge, skills and experiences.", "Initiative, problem-solving and constructive collaboration.", "Entrepreneurship, leadership and excellence.", "Supporting and celebrating the achievements of others."]]
+  ],
+  red: [
+    ["Character & conduct", ["Nudity, sexually explicit content and indecent exposure within community spaces.", "Sexual harassment, exploitation, inappropriate advances and disregard for personal boundaries.", "Jealousy, envy, unhealthy competition and resentment towards others.", "Uncontrolled anger, aggression, abusive language and intimidation.", "Dishonesty, manipulation, deceit and betrayal of trust.", "Pride, arrogance, selfishness and entitlement.", "Laziness, irresponsibility and persistent failure to honour commitments."]],
+    ["Relationships & community life", ["Hatred, bullying, discrimination and deliberate hostility.", "Gossip, slander, malicious rumours and unnecessary division.", "Mockery, humiliation and disrespect towards others.", "Unhealthy rivalry, factionalism and deliberate attempts to create conflict.", "Exploitation of members for personal, romantic, financial or social gain.", "Disrespect for privacy and the sharing of personal information without consent."]],
+    ["Attitudes that hinder growth", ["Refusal to learn, listen or accept constructive correction.", "Deliberate suppression of other people’s ideas and contributions.", "Destructive criticism without a willingness to offer solutions.", "Misuse of leadership, influence or authority.", "Behaviour that promotes indiscipline, harmful excesses or destructive lifestyles."]]
+  ],
+  growthNote: "These flags are not labels for judging or condemning individuals. They are standards for the culture we want to build. We recognise that everyone is growing, and we encourage correction, accountability, grace and restoration. However, harmful behaviour, abuse and deliberate misconduct will not be ignored.",
+  guidelines: [
+    ["Respect", "Treat everyone with dignity. Disagreement is welcome, but insults, harassment, bullying, discrimination and personal attacks are not."],
+    ["Expression", "Members are encouraged to share ideas, ask questions, initiate discussions, showcase talents and express creativity. Respect the community’s Christian foundation and the right of others to express themselves respectfully."],
+    ["Content & decency", "Content shared within community spaces should reflect our values. Nudity, sexually explicit material, abusive content and deliberately offensive material are not permitted."],
+    ["Privacy", "Do not share private conversations, photographs, personal details or testimonies outside the community without permission. Respect confidentiality, while recognising that serious safety concerns may need to be reported."],
+    ["Participation", "Everyone is encouraged to contribute and get involved. However, no member should be forced to disclose personal information, participate in activities or make financial contributions."],
+    ["Financial integrity", "No member should solicit money from others in the name of LONLI without authorisation. Community funds must be handled transparently and used only for approved purposes."],
+    ["Accountability", "Members should raise concerns through the appropriate leadership or designated welfare contact. Depending on the seriousness of an issue, misconduct may result in a warning, suspension or removal from the community. Members should be treated fairly and given an opportunity to respond where appropriate."]
+  ],
+  standard: "Our standard is simple: respect people, uphold our values and take responsibility for your actions.",
+  leadership: "Leadership in LONLI is a responsibility of service, not a position of superiority.\n\nLeaders are expected to uphold the community’s vision, lead with integrity, encourage participation, manage resources responsibly, handle concerns fairly and create opportunities for others to grow.\n\nNo leadership position should be used to manipulate, intimidate, exploit or exercise undue control over members.",
+
+  eventsIntro: "Our events provide opportunities for spiritual growth, meaningful conversations, creativity, fellowship and practical impact.",
+  events: [
+    { title: "LONLI Talk", tag: "Conversations that matter. Perspectives that challenge.", text: "An ideas and discussion platform exploring real-life issues through a Christ-centred perspective.\n\nTopics may include identity, purpose, relationships, philosophy, society, culture, leadership, technology, education and contemporary issues.\n\nFormats may include talks, panel discussions, debates, interviews and audience conversations." },
+    { title: "LONLI Night", tag: "An experience of love, light, music and reflection.", text: "Our signature immersive gathering, bringing together Christian music, hymns, orchestral renditions, spoken word, creative performances, inspiring messages, prayer and reflection.\n\nAn experience designed to remind people that they are loved by God and called to be light in the world." },
+    { title: "With Jesus (In and Out)", tag: "Two days. One mission. A life of love.", text: "Our special annual two-day programme, usually organised around February.\n\nDay One, IN: Prayer, worship, Scripture, fellowship and spiritual preparation.\n\nDay Two, OUT: Evangelism, outreach, kindness and practical expressions of Christ’s love beyond the community.\n\nWe gather in His presence, then go out to represent Him." }
+  ],
+  otherActivities: ["Bible studies and prayer gatherings.", "Book discussions and reading sessions.", "Quizzes, trivia and intellectual debates.", "Movie nights and virtual hangouts.", "Creative showcases and talent exhibitions.", "Personal development and skill-sharing sessions.", "Mentorship and networking.", "Charity, outreach and physical meetups."],
+
+  purse: {
+    tagline: "Building together. Giving responsibly. Managing transparently.",
+    intro: "The LONLI Community Purse is a shared financial resource established to support community activities, operations, events and impact initiatives.\n\nMembership is not conditional on financial contributions.",
+    sources: ["Voluntary member contributions.", "Donations from supporters and well-wishers.", "Sponsorships and partnerships.", "Fundraising activities.", "Other approved and legitimate sources."],
+    uses: ["Community events and gatherings.", "Online meeting and operational expenses.", "Outreach, charity and welfare initiatives.", "Media, publicity and creative production.", "Other approved community projects."],
+    policies: ["Every transaction must be recorded.", "A designated finance officer or treasurer will oversee the records.", "Expenses must follow an agreed approval process.", "Significant spending should receive prior approval.", "Financial reports should be shared with members periodically.", "Community funds must never be treated as personal funds."],
+    separation: "LONLI Community and LONLI Fashion are separate in their purpose and financial management. Their funds, revenue and expenses must be kept distinct. Any financial support between them must be documented and transparently approved.",
+    details: []  // add giving details when ready, e.g. [["Account name","..."],["Bank","..."],["Account number","..."]]
+  },
+  socials: [   // add your real page links; empty ones are hidden
+    ["WhatsApp Community", "https://chat.whatsapp.com/BCGt5MHTdzX8QDESCN2XZQ"], ["Instagram", ""], ["Facebook", ""], ["YouTube", ""], ["TikTok", ""]
+  ]
+};
+/* ============================================ */
+const DEMO = [
+  ["Grace Adeyemi","Gigi","Nurse","Worship, baking, hiking","To feel at home and pray with others.","Psalm 23, John 3:16","I can sing in three languages."],
+  ["Daniel Okafor","Dan","Graphic designer","Football, film, photography","Mentorship and real friendships.","Jeremiah 29:11","I once met my hero at an airport."],
+  ["Esther Mensah","","Teacher","Reading, travel, journaling","A safe space to grow in faith.","Philippians 4:13","I’ve visited 14 countries."],
+  ["Samuel Bright","Sammy","Software engineer","Chess, gaming, cooking","To serve and encourage others.","Proverbs 3:5-6","I make the best jollof in my street."],
+  ["Naomi Carter","","Entrepreneur","Fashion, podcasts, coffee","Community that cheers me on.","Isaiah 41:10","I started my business at 19."],
+  ["Joshua Mwangi","Josh","Student","Music, running, coding","Brothers and sisters to walk with.","Romans 8:28","I play four instruments."]
+].map((a,i) => ({ id:"demo"+i, full_name:a[0], nickname:a[1], occupation:a[2], interests:a[3], expectations:a[4], bible_passages:a[5], special:a[6], hidden:false }));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ready = !SUPABASE_URL.startsWith("PASTE");
+const sb = ready ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+let members = [], contacts = {}, photoData = "";
+
+const ini = n => (n || "?").trim().split(/\s+/).slice(0,2).map(w => w[0]).join("").toUpperCase();
+const av = m => m.photo ? `<img class="av" src="${esc(m.photo)}" alt="">` : `<div class="av">${esc(ini(m.full_name))}</div>`;
+
+/* ---- navigation ---- */
+const VIEWS = ["about","dir","join","events","culture","purse","admin"];
+function renderInfo(){
+  const C = COMMUNITY, P = C.purse;
+  const ul = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  const pn = (t, h, cls) => `<div class="panel ${cls || ""}"><h3>${t}</h3>${h}</div>`;
+  const hero = (h, p) => `<div class="hero"><h2>${h}</h2><p>${p}</p></div>`;
+  const soc = C.socials.filter(x => x[1]).map(x => `<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join("");
+  $("soc").innerHTML = soc;
+  $("v-about").innerHTML = hero("Welcome to the LONLI family", "Loved and Light") +
+    `<p class="center muted" style="font-style:italic;max-width:560px;margin:10px auto 0">${esc(C.verse)}</p>` +
+    pn("Who we are", `<p>${esc(C.about)}</p>`) +
+    `<div class="two">${pn("Our vision", `<p>${esc(C.vision)}</p>`)}${pn("Our mission", `<p>${esc(C.missionIntro)}</p>${ul(C.mission)}`)}</div>` +
+    `<h3 class="sech">Our core values</h3><div class="vals">${C.values.map(v => `<div class="val"><b>${esc(v[0])}</b><span>${esc(v[1])}</span></div>`).join("")}</div>` +
+    pn("Membership & participation", `<p>${esc(C.membership.intro)}</p>${ul(C.membership.items)}<p><b>${esc(C.membership.close)}</b></p>`) +
+    pn("Our commitment", `<p>${esc(C.commitment)}</p>`) +
+    `<p class="center" style="margin-top:20px"><button class="btn" onclick="show('dir')">Meet the family</button> <button class="btn ghost" onclick="show('join')">Join us</button> <a class="btn ghost" style="text-decoration:none;display:inline-block" href="https://chat.whatsapp.com/BCGt5MHTdzX8QDESCN2XZQ" target="_blank" rel="noopener">WhatsApp group</a></p><div class="soc">${soc}</div>`;
+  const grp = g => g.map(x => `<p style="margin-top:10px"><b>${esc(x[0])}</b></p>${ul(x[1])}`).join("");
+  $("v-culture").innerHTML = hero("Culture & Guidelines", esc(C.cultureIntro)) +
+    pn("Green flags: what we encourage", grp(C.green) + `<p class="muted">We want members to feel free to think, create, build, question, contribute and become better versions of themselves.</p>`, "g") +
+    pn("Red flags: what we discourage", grp(C.red) + `<p class="muted">These standards are informed by Galatians 5:19–21 and our responsibility to keep a respectful, productive community.</p>`) +
+    pn("A note on growth", `<p>${esc(C.growthNote)}</p>`, "g") +
+    `<h3 class="sech">Community guidelines</h3>` +
+    C.guidelines.map((g, i) => `<div class="panel g"><p><b>${i + 1}. ${esc(g[0])}</b></p><p class="muted" style="margin-top:4px">${esc(g[1])}</p></div>`).join("") +
+    `<p class="center" style="margin-top:14px"><b>${esc(C.standard)}</b></p>` +
+    pn("Leadership & responsibility", `<p>${esc(C.leadership)}</p>`);
+  $("v-events").innerHTML = hero("Events & Signature Experiences", esc(C.eventsIntro)) +
+    C.events.map(e => pn(esc(e.title), `<p><b>${esc(e.tag)}</b></p><p style="margin-top:8px">${esc(e.text)}</p>`)).join("") +
+    pn("Other community activities", ul(C.otherActivities), "g");
+  $("v-purse").innerHTML = hero("The Community Purse", esc(P.tagline)) +
+    pn("About the purse", `<p>${esc(P.intro)}</p>`) +
+    `<div class="two">${pn("Sources of funds", ul(P.sources))}${pn("Use of funds", ul(P.uses))}</div>` +
+    pn("Financial policies", ul(P.policies), "g") + pn("Separation of finances", `<p>${esc(P.separation)}</p>`, "g") +
+    (P.details.length ? pn("How to give", `<div class="kv">${P.details.map(d => `<b>${esc(d[0])}</b><span>${esc(d[1])}</span>`).join("")}</div>`) : "");
+}
+$("adm").onclick = e => { e.preventDefault(); show("admin"); };
+function show(v){
+  VIEWS.forEach(k => $("v-"+k).style.display = k === v ? "block" : "none");
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  if (v === "admin") checkAdmin();
+  if (location.hash !== "#"+v) history.replaceState(null, "", "#"+v);
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.v));
+
+/* ---- public directory ---- */
+async function load(){
+  if (!ready) { members = DEMO; renderDir(); $("cfg").style.display = "block"; $("cfg").className = "msg"; $("cfg").innerHTML = "<b>Preview mode.</b> Sample members are shown. Connect Supabase to go live."; return; }
+  const { data, error } = await sb.from("members").select("*").order("full_name");
+  if (error) { $("count").textContent = "Couldn’t load members."; return; }
+  members = data; renderDir();
+}
+function renderDir(){
+  const q = $("q").value.trim().toLowerCase();
+  const list = members.filter(m => !m.hidden && (!q || [m.full_name,m.nickname,m.occupation,m.interests,m.expectations,m.bible_passages,m.special].join(" ").toLowerCase().includes(q)));
+  $("grid").innerHTML = list.map(m => `<div class="card" data-id="${esc(m.id)}">${av(m)}<h3>${esc(m.full_name)}</h3>${m.nickname ? `<div class="nick">“${esc(m.nickname)}”</div>` : ""}${m.occupation ? `<div class="sub">${esc(m.occupation)}</div>` : ""}</div>`).join("");
+  $("grid").querySelectorAll(".card").forEach(c => c.onclick = () => openView(c.dataset.id));
+  const visible = members.filter(m => !m.hidden).length;
+  $("empty").style.display = visible ? "none" : "block";
+  $("count").textContent = visible ? `${list.length} of ${visible} members` : "";
+}
+function openView(id){
+  const m = members.find(x => x.id === id); if (!m) return;
+  const s = (t, v) => v ? `<div class="sec"><b>${t}</b><div>${esc(v)}</div></div>` : "";
+  $("vb").innerHTML = `<div class="center">${av(m).replace('class="av"','class="av" style="width:130px;height:130px"')}<h2 style="margin:10px 0 0">${esc(m.full_name)}</h2>${m.nickname ? `<div class="nick">Goes by “${esc(m.nickname)}”</div>` : ""}</div>`
+    + s("What I do", m.occupation) + s("Interests", m.interests) + s("What I expect from LONLI", m.expectations)
+    + s("Favorite Bible passage(s)", m.bible_passages) + s("One special thing about me", m.special)
+    + `<p class="center"><button class="btn ghost" onclick="$('view').classList.remove('open')">Close</button></p>`;
+  $("view").classList.add("open");
+}
+$("view").onclick = e => { if (e.target === $("view")) $("view").classList.remove("open"); };
+$("q").oninput = renderDir;
+
+/* ---- join & self-edit ---- */
+let editing = null; // {id,key} while a member edits their own profile
+const LS = "lonli_edit";
+const saved = () => { try { return JSON.parse(localStorage.getItem(LS)); } catch(_) { return null; } };
+const remember = c => { try { localStorage.setItem(LS, JSON.stringify(c)); } catch(_) {} };
+const forget = () => { try { localStorage.removeItem(LS); } catch(_) {} };
+const bad = t => `<div class="msg err">${t}</div>`;
+function updateBar(){ $("mybar").style.display = saved() ? "flex" : "none"; }
+function setPrev(){ $("prev").outerHTML = photoData ? `<img id="prev" class="av" src="${esc(photoData)}" alt="">` : `<div id="prev" class="av">+</div>`; }
+function shrink(file){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = 300, c = document.createElement("canvas"); c.width = c.height = s;
+      const k = Math.max(s/img.width, s/img.height), w = img.width*k, h = img.height*k;
+      c.getContext("2d").drawImage(img, (s-w)/2, (s-h)/2, w, h);
+      URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", .8));
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+$("photo").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { photoData = await shrink(f); setPrev(); } catch(_) { $("jmsg").innerHTML = bad("Couldn’t read that image."); }
+};
+function resetForm(){
+  $("jf").reset(); photoData = ""; editing = null; setPrev();
+  $("jh").textContent = "Join the LONLI family"; $("jsave").textContent = "Add me to the directory";
+  $("jdelp").style.display = "none"; $("jmsg").innerHTML = "";
+}
+function fields(){
+  return { p_full_name: $("f_name").value.trim(), p_nickname: $("f_nick").value, p_occupation: $("f_occ").value,
+    p_interests: $("f_int").value, p_expectations: $("f_exp").value, p_bible: $("f_bib").value,
+    p_special: $("f_spec").value, p_photo: photoData || "", p_contact: $("f_con").value };
+}
+async function startEdit(c){
+  show("join"); resetForm();
+  const { data, error } = await sb.rpc("get_member_for_edit", { p_id: c.id, p_key: c.key });
+  if (error || !data) { forget(); updateBar(); $("jmsg").innerHTML = bad("That edit link isn’t valid anymore. You can join again below."); return; }
+  editing = c; remember(c); updateBar();
+  $("f_name").value = data.full_name || ""; $("f_nick").value = data.nickname || ""; $("f_occ").value = data.occupation || "";
+  $("f_int").value = data.interests || ""; $("f_exp").value = data.expectations || ""; $("f_bib").value = data.bible_passages || "";
+  $("f_spec").value = data.special || ""; $("f_con").value = data.contact || "";
+  photoData = data.photo || ""; setPrev();
+  $("jh").textContent = "Edit your profile"; $("jsave").textContent = "Save changes"; $("jdelp").style.display = "block";
+}
+$("myedit").onclick = () => { const c = saved(); if (c) startEdit(c); };
+$("jsave").onclick = async () => {
+  if (!ready) { $("jmsg").innerHTML = bad("The site isn’t connected to the database yet."); return; }
+  if ($("f_hp").value) return;
+  if (!$("f_name").value.trim()) { $("jmsg").innerHTML = bad("Please add your full name."); return; }
+  if (!editing && !$("f_agree").checked) { $("jmsg").innerHTML = bad("Please confirm you agree to the Culture & Guidelines."); return; }
+  $("jsave").disabled = true;
+  if (editing) {
+    const { data, error } = await sb.rpc("update_member", { p_id: editing.id, p_key: editing.key, ...fields() });
+    $("jsave").disabled = false;
+    if (error || !data) { $("jmsg").innerHTML = bad("Couldn’t save your changes. Please try again."); return; }
+    resetForm(); await load(); show("dir"); return;
+  }
+  const id = crypto.randomUUID(), key = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
+  const { error } = await sb.rpc("join_member", { p_id: id, p_key: key, ...fields() });
+  $("jsave").disabled = false;
+  if (error) { $("jmsg").innerHTML = bad("Something went wrong. Please try again."); return; }
+  remember({ id, key }); resetForm(); updateBar(); await load();
+  const link = location.href.split("#")[0] + "#edit=" + id + "." + key;
+  $("jmsg").innerHTML = `<div class="msg">Welcome to the LONLI family! You’re in the directory.<br><br><b>Save your personal edit link</b> to change your profile later. Anyone with this link can edit your profile, so keep it private.<br><br><input id="elink" readonly value="${link}"><p><button class="btn sm" type="button" onclick="copyLink()">Copy link</button> <button class="btn ghost sm" type="button" onclick="show('dir')">View directory</button></p><p>Next, join our <a href="https://chat.whatsapp.com/BCGt5MHTdzX8QDESCN2XZQ" target="_blank" rel="noopener" style="color:var(--red)">WhatsApp community</a>.</p></div>`;
+};
+function copyLink(){ const i = $("elink"); i.select(); try { navigator.clipboard.writeText(i.value); } catch(_) { document.execCommand("copy"); } }
+$("jdel").onclick = async () => {
+  if (!editing || !confirm("Delete your profile from the directory? This can’t be undone.")) return;
+  const { data, error } = await sb.rpc("delete_member", { p_id: editing.id, p_key: editing.key });
+  if (error || !data) { $("jmsg").innerHTML = bad("Couldn’t delete. Please try again."); return; }
+  forget(); resetForm(); updateBar(); await load(); show("dir");
+};
+
+/* ---- admin ---- */
+async function checkAdmin(){
+  if (!ready) return;
+  const { data } = await sb.auth.getSession();
+  const on = !!data.session;
+  $("login").style.display = on ? "none" : "block"; $("dash").style.display = on ? "block" : "none";
+  if (on) loadAdmin();
+}
+$("lgo").onclick = async () => {
+  const { error } = await sb.auth.signInWithPassword({ email: $("a_em").value.trim(), password: $("a_pw").value });
+  if (error) { $("lmsg").innerHTML = `<div class="msg err">Wrong email or password.</div>`; return; }
+  $("a_pw").value = ""; checkAdmin();
+};
+$("out").onclick = async () => { await sb.auth.signOut(); members = []; checkAdmin(); load(); };
+async function loadAdmin(){
+  const [m, c] = await Promise.all([sb.from("members").select("*").order("created_at", { ascending: false }), sb.from("member_contacts").select("*")]);
+  if (m.error) return;
+  members = m.data; contacts = {}; (c.data || []).forEach(x => contacts[x.member_id] = x.contact);
+  renderAdmin(); renderDir();
+}
+function renderAdmin(){
+  const q = $("aq").value.trim().toLowerCase();
+  const week = Date.now() - 7*864e5;
+  $("stats").innerHTML = `<div class="stat"><b>${members.length}</b>Total</div><div class="stat"><b>${members.filter(m => new Date(m.created_at) > week).length}</b>Joined this week</div><div class="stat"><b>${members.filter(m => m.hidden).length}</b>Hidden</div>`;
+  const list = members.filter(m => !q || [m.full_name,m.nickname,m.occupation,contacts[m.id]].join(" ").toLowerCase().includes(q));
+  $("rows").innerHTML = list.map(m => `<tr><td>${av(m)}</td><td><b>${esc(m.full_name)}</b>${m.nickname ? `<div class="muted">${esc(m.nickname)}</div>` : ""}${m.hidden ? ` <span class="tag">hidden</span>` : ""}</td><td>${esc(m.occupation)}</td><td>${esc(contacts[m.id])}</td><td>${new Date(m.created_at).toLocaleDateString()}</td><td style="white-space:nowrap"><button class="btn ghost sm" data-a="v" data-id="${esc(m.id)}">View</button> <button class="btn ghost sm" data-a="h" data-id="${esc(m.id)}">${m.hidden ? "Show" : "Hide"}</button> <button class="btn sm" data-a="d" data-id="${esc(m.id)}">Delete</button></td></tr>`).join("");
+  $("rows").querySelectorAll("button").forEach(b => b.onclick = () => act(b.dataset.a, b.dataset.id));
+}
+async function act(a, id){
+  const m = members.find(x => x.id === id); if (!m) return;
+  if (a === "v") { const was = m.hidden; openView(id); return; }
+  if (a === "h") await sb.from("members").update({ hidden: !m.hidden }).eq("id", id);
+  if (a === "d") { if (!confirm(`Delete ${m.full_name}? This can’t be undone.`)) return; await sb.from("members").delete().eq("id", id); }
+  loadAdmin();
+}
+$("aq").oninput = renderAdmin;
+$("csv").onclick = () => {
+  const cols = ["full_name","nickname","occupation","interests","expectations","bible_passages","special","created_at"];
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [[...cols, "contact", "hidden"].join(",")].concat(members.map(m => [...cols.map(c => q(m[c])), q(contacts[m.id]), m.hidden].join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" })); a.download = "lonli-members.csv"; a.click();
+};
+
+/* ---- start ---- */
+renderInfo(); load(); updateBar();
+const h = location.hash.replace("#", "");
+if (ready && h.startsWith("edit=")) {
+  const [eid, ekey] = h.slice(5).split(".");
+  if (eid && ekey) startEdit({ id: eid, key: ekey }); else show("dir");
+} else show(VIEWS.includes(h) ? h : "about");
+</script>
+</body>
+</html>
